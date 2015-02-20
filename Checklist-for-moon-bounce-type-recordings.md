@@ -45,4 +45,19 @@ $~prasad/UniBoard_FP7/Aartfaac/trunk/Software/python/apps/aartfaac_sdo/eth2_pack
 585754 packets per second
 29.095572688 Gbps
 
+* For a manual run of the GPU correlator with correlated visibilities being transferred over the network to ads001, run this command:
+$pprasad/gpu-corr/afaac_GPU_interface/src/run.rt.nodel.ads
+
+The contents of this script are:
+#!/bin/bash
+tstamp=`date +%d%b%g_%H%M%S`;
+echo $tstamp
+DISPLAY=:0 PLATFORM="AMD Accelerated Parallel Processing" TYPE=GPU numactl -C 11-19 ~romein/projects/Triple-A/AARTFAAC/installed/AARTFAAC -p0 -n288 -t3072 -c64 -d0 -g0,1 -b16 -s8 -R1 -r604800 -i 10.99.100.1:53268,10.99.100.1:53276,10.99.100.1:53284,10.99.100.1:53292,10.99.100.1:53300,10.99.100.1:53308 -o tcp:10.144.6.12:5556,null:,null:,null:,null:,null:,null:,null:  2>&1 | tee gpucorr_$tstamp.log
+
+Note that the correlator output is being stored in the gpucorr_$tstamp.log file.
+
+
+
+
+
 
