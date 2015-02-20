@@ -36,4 +36,13 @@ bits per sample=16
 rcumask.count()=96
 3; 144
 setsdoack.timestamp=0 - Thu, 01 Jan 1970 00:00:00.000000  +0000
+* Check if the subbands are set correctly:
 [lofarsys@CS002C ~]$ rspctl --sdo
+
+## On GPU02
+* Check if data from all stations is arriving at the GPU network interface:
+$~prasad/UniBoard_FP7/Aartfaac/trunk/Software/python/apps/aartfaac_sdo/eth2_packet_rate.py
+585754 packets per second
+29.095572688 Gbps
+
+
