@@ -1,0 +1,39 @@
+1. Setup RSP boards with correct subbands:
+* Log into each station (or use the lcurun script on kis001)
+* Check the 36 subbands set by default:
+  $rspctl --sdo 
+RCU[93].subbands=1 x 36
+[       591       593       595       597       599       601       603 
+        605       607       609       611       613       615       617 
+        619       621       623       625       627       629       631 
+        633       635       637       639       641       643       645 
+        647       649       651       653       655       657       659 
+        661 ]
+
+RCU[94].subbands=1 x 36
+[       590       592       594       596       598       600       602 
+        604       606       608       610       612       614       616 
+        618       620       622       624       626       628       630 
+        632       634       636       638       640       642       644 
+        646       648       650       652       654       656       658 
+        660 ]
+
+RCU[95].subbands=1 x 36
+[       591       593       595       597       599       601       603 
+        605       607       609       611       613       615       617 
+        619       621       623       625       627       629       631 
+        633       635       637       639       641       643       645 
+        647       649       651       653       655       657       659 
+        661 ]
+
+[lofarsys@CS002C ~]$
+
+* Set the relevant subbands via the rspctl command. Note that the subband number to give to the command has to lie between 0-511, for the 512 available subbands per dipole.
+So, for reception at 54 MHz, the subband to choose is: 54e6/195312.5 (=subband width) = 276.48 = 277
+
+[lofarsys@CS002C ~]$ rspctl --sdo=277,277,277,277,277,277,277,277,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
+bits per sample=16
+rcumask.count()=96
+3; 144
+setsdoack.timestamp=0 - Thu, 01 Jan 1970 00:00:00.000000  +0000
+[lofarsys@CS002C ~]$ rspctl --sdo
