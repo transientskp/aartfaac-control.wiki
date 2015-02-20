@@ -1,4 +1,6 @@
-``# Introduction
+`gcc -g -o test test.c`
+
+# Introduction
 This note explains how to dump visibilities to disk from AARTFAAC, especially in observations like moon-bouncing, where the default subband selection is inadequate. The data path is: LOFAR stations RSP boards --> AARTFAAC Uniboards --> GPU correlator (Groningen) --> ads001 or ais001 (Groningen). An important aspect of the setup is checking the data flow and its validity at each stage, if possible.
 # On the station hardware
 ## Setup RSP boards with correct subbands:
