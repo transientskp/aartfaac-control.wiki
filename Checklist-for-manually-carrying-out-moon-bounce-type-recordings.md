@@ -4,6 +4,7 @@ This note explains how to dump visibilities to disk from AARTFAAC, especially in
 ## Setup RSP boards with correct subbands:
 * Log into each station (or use the lcurun script on kis001)
 * Check the 36 subbands (=hard limit of bandwidth available to AARTFAAC) set by default:
+
     $rspctl --sdo 
     RCU[93].subbands=1 x 36
     [       591       593       595       597       599       601       603 
@@ -35,6 +36,7 @@ Each RCU represents a single polarization of the 48 dipoles per LBA. The numbers
 * Determine the subband number to be set, based on the desired frequency to be recorded:
 e.g., for reception at 54 MHz, the subband to choose is: 54e6/195312.5 (=subband width) = 276.48 = 277
 * Set the relevant subbands via the rspctl command. Note that the subband number to give to the command has to lie between 0-511, for the 512 available subbands per dipole.
+
 [lofarsys@CS002C ~]$ rspctl --sdo=277,277,277,277,277,277,277,277,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
 bits per sample=16
 rcumask.count()=96
