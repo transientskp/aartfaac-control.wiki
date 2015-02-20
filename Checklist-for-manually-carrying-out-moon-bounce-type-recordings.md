@@ -5,7 +5,7 @@ This note explains how to dump visibilities to disk from AARTFAAC, especially in
 * Log into each station (or use the lcurun script on kis001)
 * Check the 36 subbands (=hard limit of bandwidth available to AARTFAAC) set by default:
 
-    $rspctl --sdo 
+    ``$rspctl --sdo 
     RCU[93].subbands=1 x 36
     [       591       593       595       597       599       601       603 
             605       607       609       611       613       615       617 
@@ -31,7 +31,7 @@ This note explains how to dump visibilities to disk from AARTFAAC, especially in
             661 ]
 
     [lofarsys@CS002C ~]$
- 
+ ``
 Each RCU represents a single polarization of the 48 dipoles per LBA. The numbers correspond to set subband number times two, with even values set for X-pols, and odd values for the Y-pols.
 * Determine the subband number to be set, based on the desired frequency to be recorded:
 e.g., for reception at 54 MHz, the subband to choose is: 54e6/195312.5 (=subband width) = 276.48 = 277
