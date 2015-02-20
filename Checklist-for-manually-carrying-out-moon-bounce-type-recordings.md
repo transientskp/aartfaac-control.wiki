@@ -4,33 +4,33 @@ This note explains how to dump visibilities to disk from AARTFAAC, especially in
 ## Setup RSP boards with correct subbands:
 * Log into each station (or use the lcurun script on kis001)
 * Check the 36 subbands (=hard limit of bandwidth available to AARTFAAC) set by default:
-  > $rspctl --sdo 
-RCU[93].subbands=1 x 36
-[       591       593       595       597       599       601       603 
-        605       607       609       611       613       615       617 
-        619       621       623       625       627       629       631 
-        633       635       637       639       641       643       645 
-        647       649       651       653       655       657       659 
-        661 ]
+    $rspctl --sdo 
+    RCU[93].subbands=1 x 36
+    [       591       593       595       597       599       601       603 
+            605       607       609       611       613       615       617 
+            619       621       623       625       627       629       631 
+            633       635       637       639       641       643       645 
+            647       649       651       653       655       657       659 
+            661 ]
 
-RCU[94].subbands=1 x 36
-[       590       592       594       596       598       600       602 
-        604       606       608       610       612       614       616 
-        618       620       622       624       626       628       630 
-        632       634       636       638       640       642       644 
-        646       648       650       652       654       656       658 
-        660 ]
+    RCU[94].subbands=1 x 36
+    [       590       592       594       596       598       600       602 
+            604       606       608       610       612       614       616 
+            618       620       622       624       626       628       630 
+            632       634       636       638       640       642       644 
+            646       648       650       652       654       656       658 
+            660 ]
 
-RCU[95].subbands=1 x 36
-[       591       593       595       597       599       601       603 
-        605       607       609       611       613       615       617 
-        619       621       623       625       627       629       631 
-        633       635       637       639       641       643       645 
-        647       649       651       653       655       657       659 
-        661 ]
+    RCU[95].subbands=1 x 36
+    [       591       593       595       597       599       601       603 
+            605       607       609       611       613       615       617 
+            619       621       623       625       627       629       631 
+            633       635       637       639       641       643       645 
+            647       649       651       653       655       657       659 
+            661 ]
 
-[lofarsys@CS002C ~]$
-> 
+    [lofarsys@CS002C ~]$
+ 
 Each RCU represents a single polarization of the 48 dipoles per LBA. The numbers correspond to set subband number times two, with even values set for X-pols, and odd values for the Y-pols.
 * Determine the subband number to be set, based on the desired frequency to be recorded:
 e.g., for reception at 54 MHz, the subband to choose is: 54e6/195312.5 (=subband width) = 276.48 = 277
