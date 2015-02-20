@@ -1,4 +1,4 @@
-# Introduction
+``# Introduction
 This note explains how to dump visibilities to disk from AARTFAAC, especially in observations like moon-bouncing, where the default subband selection is inadequate. The data path is: LOFAR stations RSP boards --> AARTFAAC Uniboards --> GPU correlator (Groningen) --> ads001 or ais001 (Groningen). An important aspect of the setup is checking the data flow and its validity at each stage, if possible.
 # On the station hardware
 ## Setup RSP boards with correct subbands:
@@ -37,11 +37,12 @@ Each RCU represents a single polarization of the 48 dipoles per LBA. The numbers
 e.g., for reception at 54 MHz, the subband to choose is: 54e6/195312.5 (=subband width) = 276.48 = 277
 * Set the relevant subbands via the rspctl command. Note that the subband number to give to the command has to lie between 0-511, for the 512 available subbands per dipole.
 
-[lofarsys@CS002C ~]$ rspctl --sdo=277,277,277,277,277,277,277,277,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
+<[lofarsys@CS002C ~]$ rspctl --     sdo=277,277,277,277,277,277,277,277,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
 bits per sample=16
 rcumask.count()=96
 3; 144
 setsdoack.timestamp=0 - Thu, 01 Jan 1970 00:00:00.000000  +0000
+>
 * Check if the subbands are set correctly:
 [lofarsys@CS002C ~]$ rspctl --sdo
 
