@@ -12,10 +12,13 @@
 * Clients execute preformed binaries on the client machines on command from the server.
 * A simple protocol is used to communicate the command line parameters between the server and the clients.
 
-### Timeline
-* The control server runs continuously on MCU001, and monitors the folder containing lofar and aartfaac config files.
-### Call graph implementation in the code
+### Operational Timeline
+* The control server, once started, runs continuously on MCU001. On startup, it parses all the existing parset files in the folder containing lofar and aartfaac config files for scheduling observations. This is based on the `startTime` field in the parset files, and the current time. Any useful configurations are put onto a queue for scheduling with twisted.
+* It also monitors these locations periodically (every 10s?) for the presence of new files, and if found, parses them, checks for validity, and queues usable configurations.
+* At the pre-scheduled time, acontrol initiates an AARTFAAC observation by first sending a STOP signal to all clients, followed by a START signal. These are sent out hierarchically based on a call graph, where the processes higher in the hierarchy have to successfully start before the lower level processes will start.
+* If a new parset is made available during an ongoing observation, the configuration is loaded onto the queue for execution during initialisation of the next observation.
 
+### Call graph implementation in the code
 
 
 ### Access
@@ -54,7 +57,7 @@ tail /opt/aartfaac/var/log/acontrol.log
 This refers to the connecting up of the various outputs of the hardware (RSP boards), correlators, calibration pipelines to each other. All of this can be controlled by the AARTFAAC configuration file.
 
 **Correlator**
-* The mapping between the station outputs and the correlator inputs is hardcoded in the command line options to the correlators. agc001 receives half the subbands from all 12 stations, while agc002 receives the other half. The mapping between the subbands as reported by the rspctl output, and the ones generated as output from the correlators is described [here]<https://github.com/transientskp/aartfaac-calibration-pipeline/wiki>.
+* **Inputs:** The mapping between the station UDP network outputs, and the correlator inputs is specified in the AARTFAAC configuration file. Since both correlators have to receive data from all 12 stations, this mapping is limited to which subbands are dispatched to which correlator machine. This is because agc001 receives half the subbands from all 12 stations, while agc002 receives the other half. The mapping between the subbands as reported by the rspctl output, and the ones generated as output from the correlators is described [here]<https://github.com/transientskp/aartfaac-calibration-pipeline/wiki>.
 An example configuration snippet from the default AARTFAAC:000000.json is
 ```
 "instances": [
@@ -65,9 +68,11 @@ An example configuration snippet from the default AARTFAAC:000000.json is
             "i": "10.195.100.1:53269,10.195.100.1:53277,10.195.100.1:53285,10.195.100.1:53293,10.195.100.1:53301,10.195.100.1:53309"
           }
 ```
-Here, the address specifies the location of the aclient running on the correlator machine agc001. The "i" option connects up the first half of the available subbands from the first six AARTFAAC stations to the agc001 correlator machine. In the default (reset) mode [16b, 16 subbands], these subbands correspond to Sb 313-320 for agc001, and Sb 295-302 for agc002.
+Here, the "address" key specifies the location of the aclient running on the correlator machine agc001. The "i" option connects up the first half of the available subbands from the first six AARTFAAC stations to the agc001 correlator machine. In the default (reset) mode [16b, 16 subbands], these subbands correspond to **Sb 313-320 for agc001, and Sb 295-302 for agc002**.
+* **Outputs:** The correlator outputs are consumed by the calibration pipelines. Thus, the same network addresses which serve as the inputs to the calibration pipelines, are used as the output destinations for the correlators. These are specified in the "pipeline" section.
+_NOTE: The connection between the output subbands specified by the correlator, and the pipeline instances **depends on the order with which they appear in the configuration file.** E.g., if the correlators are specified in the order agc001 and agc002, followed by 16 pipeline instances, then the first 8 pipeline instances are associated with the output of the agc001, while the second 8 instances are associated with the output of agc002. This is tricky, since the actual subband number passed is only passed as a parameter to a calibration pipeline. Thus, the associated subbands should be double checked with the subbands associated with a correlator, as specified in [here]<https://github.com/transientskp/aartfaac-calibration-pipeline/wiki>._
  
-** Calibration pipelines **
+**Calibration pipelines**
 ```
 "instances": [
         {
@@ -84,3 +89,4 @@ Here, the address specifies the location of the aclient running on the correlato
 * The address in the "input" key (this is on the machine running the calibration pipeline) is used to specify both where the output of the correlator should go, and, for pipeline instances, where the input to a calibration pipeline should come from.
 * The "affinity" key is used to tie the processor cores onto which this pipeline instances can be allowed to run.
 * The "subband" key is the most important, and one needs to be sure to match it to the set subbands.
+
