@@ -1,23 +1,30 @@
 ## Architecture
 ### Physical
-* Server process (acontrol) running as a plugin under the twisted python framework on the LOFAR Master Control Unit (MCU).
-* Access to AARTFAAC station LCUs over pssh for station level (rspctl) operations.
+* Server process (acontrol) running as a plugin under the twisted python framework on the LOFAR Master Control Unit (MCU) `mcu0001`.
+* Access to AARTFAAC station LCUs from mcu001 is over pssh for station level (rspctl) operations.
 * Client processes (aclient) running as daemons monitoring a known port on:
 1. Correlator machines (agc001/agc002)
 2. Calibration pipeline machines (ais00[2-7]), a subset of which is used for processing the incoming subbands.
 3. Atv for creating the live youTube channel.
 
-### Logical
+### Logical Blocks
 * Communication between server and clients over TCP.
 * Clients execute preformed binaries on the client machines on command from the server.
 * A simple protocol is used to communicate the command line parameters between the server and the clients.
+
+### Timeline
+* The control server runs continuously on MCU001, and monitors the folder containing lofar and aartfaac config files.
+### Call graph implementation in the code
 
 
 
 ### Access
 * Create an account on portal.lofar.eu, ask [Teun Grit](mailto://grit@astron.nl) to copy your ssh public key onto the acontrol@mcu001 account.
-* Log onto <user>@portal.lofar.eu
-* log onto acontrol@mcu001
+* Log onto `user@portal.lofar.eu`
+* log onto acontrol@mcu001 for access the server code/process.
+* log onto ais[0-7] from the lofar portal (These machines are now also on the LOFAR NIS).
+* Access to the station LCUs is possible via the pssh from the MCU001 machine:
+`alias pnl='pssh -i -O StrictHostKeyChecking=no -O UserKnownHostsFile=/dev/null -O GlobalKnownHostsFile=/dev/null -h ~acontrol/psshnl.cfg '`
 
 ### Build process
 * cd ~/aartfaac-control
@@ -35,3 +42,34 @@ acontrol 26126     1  0 Apr13 ?        00:00:28 /usr/bin/python /usr/bin/twistd 
 `/usr/bin/python /usr/bin/twistd -l /opt/aartfaac/var/log/acontrol.log acontrol --config-dir /opt/aartfaac/data`
 - To examine logging messages from the control system:
 `tail /opt/aartfaac/var/log/acontrol.log`
+
+## Configuration
+This refers to the connecting up of the various outputs of the hardware (RSP boards), correlators, calibration pipelines to each other. All of this can be controlled by the AARTFAAC configuration file.
+
+**Correlator**
+* The mapping between the station outputs and the correlator inputs is hardcoded in the command line options to the correlators. agc001 receives half the subbands from all 12 stations, while agc002 receives the other half. The mapping between the subbands as reported by the rspctl output, and the ones generated as output from the correlators is described [here]<https://github.com/transientskp/aartfaac-calibration-pipeline/wiki>.
+An example configuration snippet from the default AARTFAAC:000000.json is
+` "instances": [
+        {
+          "name": "agc001",
+          "address": "10.144.6.11:45000",
+          "argv": {
+            "i": "10.195.100.1:53269,10.195.100.1:53277,10.195.100.1:53285,10.195.100.1:53293,10.195.100.1:53301,10.195.100.1:53309"
+          }
+`
+Here, the address specifies the location of the aclient running on the correlator machine agc001. The "i" option connects up the first half of the available subbands from the first six AARTFAAC stations to the agc001 correlator machine. In the default (reset) mode [16b, 16 subbands], these subbands correspond to Sb 313-320 for agc001, and Sb 295-302 for agc002.
+ 
+(What about the output specification??)
+
+** Calibration pipelines **
+`"instances": [
+        {
+          "name": "ais002-0",
+          "address": "10.144.6.15:45000",
+          "input": "10.195.100.30:4000",
+          "argv": {
+            "affinity": "2,4,6,2",
+            "subband": 313
+          }
+`
+* This snippet from the configuration file sets up the connection between the output of a correlator and the input to the calibration pipeline.
