@@ -24,7 +24,9 @@
 * log onto acontrol@mcu001 for access the server code/process.
 * log onto ais[0-7] from the lofar portal (These machines are now also on the LOFAR NIS).
 * Access to the station LCUs is possible via the pssh from the MCU001 machine:
-`alias pnl='pssh -i -O StrictHostKeyChecking=no -O UserKnownHostsFile=/dev/null -O GlobalKnownHostsFile=/dev/null -h ~acontrol/psshnl.cfg '`
+```
+alias pnl='pssh -i -O StrictHostKeyChecking=no -O UserKnownHostsFile=/dev/null -O GlobalKnownHostsFile=/dev/null -h ~acontrol/psshnl.cfg '
+```
 
 ### Build process
 * cd ~/aartfaac-control
@@ -33,15 +35,20 @@
 
 ### Running the acontrol server
 * To kill an existing control system thread:
-    `$ps -ef | grep twistd
+```
+$ps -ef | grep twistd
 acontrol 12285 25602  0 09:57 pts/7    00:00:00 grep --color=auto twistd
 acontrol 26126     1  0 Apr13 ?        00:00:28 /usr/bin/python /usr/bin/twistd -l acontrol.log acontrol --config-dir /opt/aartfaac/data 
   $ kill -9 26126
-    `
+```
 * To run the control system:
-`/usr/bin/python /usr/bin/twistd -l /opt/aartfaac/var/log/acontrol.log acontrol --config-dir /opt/aartfaac/data`
+```
+/usr/bin/python /usr/bin/twistd -l /opt/aartfaac/var/log/acontrol.log acontrol --config-dir /opt/aartfaac/data
+```
 - To examine logging messages from the control system:
-`tail /opt/aartfaac/var/log/acontrol.log`
+```
+tail /opt/aartfaac/var/log/acontrol.log
+```
 
 ## Configuration
 This refers to the connecting up of the various outputs of the hardware (RSP boards), correlators, calibration pipelines to each other. All of this can be controlled by the AARTFAAC configuration file.
@@ -49,20 +56,22 @@ This refers to the connecting up of the various outputs of the hardware (RSP boa
 **Correlator**
 * The mapping between the station outputs and the correlator inputs is hardcoded in the command line options to the correlators. agc001 receives half the subbands from all 12 stations, while agc002 receives the other half. The mapping between the subbands as reported by the rspctl output, and the ones generated as output from the correlators is described [here]<https://github.com/transientskp/aartfaac-calibration-pipeline/wiki>.
 An example configuration snippet from the default AARTFAAC:000000.json is
-` "instances": [
+```
+"instances": [
         {
           "name": "agc001",
           "address": "10.144.6.11:45000",
           "argv": {
             "i": "10.195.100.1:53269,10.195.100.1:53277,10.195.100.1:53285,10.195.100.1:53293,10.195.100.1:53301,10.195.100.1:53309"
           }
-`
+```
 Here, the address specifies the location of the aclient running on the correlator machine agc001. The "i" option connects up the first half of the available subbands from the first six AARTFAAC stations to the agc001 correlator machine. In the default (reset) mode [16b, 16 subbands], these subbands correspond to Sb 313-320 for agc001, and Sb 295-302 for agc002.
  
 (What about the output specification??)
 
 ** Calibration pipelines **
-`"instances": [
+```
+"instances": [
         {
           "name": "ais002-0",
           "address": "10.144.6.15:45000",
@@ -71,5 +80,5 @@ Here, the address specifies the location of the aclient running on the correlato
             "affinity": "2,4,6,2",
             "subband": 313
           }
-`
+```
 * This snippet from the configuration file sets up the connection between the output of a correlator and the input to the calibration pipeline.
