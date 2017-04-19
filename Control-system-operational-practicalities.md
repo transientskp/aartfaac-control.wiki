@@ -67,8 +67,6 @@ An example configuration snippet from the default AARTFAAC:000000.json is
 ```
 Here, the address specifies the location of the aclient running on the correlator machine agc001. The "i" option connects up the first half of the available subbands from the first six AARTFAAC stations to the agc001 correlator machine. In the default (reset) mode [16b, 16 subbands], these subbands correspond to Sb 313-320 for agc001, and Sb 295-302 for agc002.
  
-(What about the output specification??)
-
 ** Calibration pipelines **
 ```
 "instances": [
@@ -82,3 +80,7 @@ Here, the address specifies the location of the aclient running on the correlato
           }
 ```
 * This snippet from the configuration file sets up the connection between the output of a correlator and the input to the calibration pipeline.
+* The "address" key specifies where the client running on the ais002-0 instance is listening.
+* The address in the "input" key (this is on the machine running the calibration pipeline) is used to specify both where the output of the correlator should go, and, for pipeline instances, where the input to a calibration pipeline should come from.
+* The "affinity" key is used to tie the processor cores onto which this pipeline instances can be allowed to run.
+* The "subband" key is the most important, and one needs to be sure to match it to the set subbands.
