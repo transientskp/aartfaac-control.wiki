@@ -96,6 +96,6 @@ _NOTE: The connection between the output subbands specified by the correlator, a
 * This snippet from the configuration file sets up the connection between the output of a correlator and the input to the calibration pipeline.
 * The "address" key specifies where the client running on the ais002-0 instance is listening.
 * The address in the "input" key (this is on the machine running the calibration pipeline) is used to specify both where the output of the correlator should go, and, for pipeline instances, where the input to a calibration pipeline should come from.
-* The "affinity" key is used to tie the processor cores onto which this pipeline instances can be allowed to run.
+* The "affinity" key is used to tie the processor cores onto which this pipeline instances can be allowed to run. The first and last number in the affinity (core 2 in this case) pin the input and output thread respectively. The middle numbers pin processing threads (4 and 6).
 * The "subband" key is the most important, and one needs to be sure to match it to the set subbands.
 
