@@ -99,3 +99,20 @@ _NOTE: The connection between the output subbands specified by the correlator, a
 * The "affinity" key is used to tie the processor cores onto which this pipeline instances can be allowed to run. The first and last number in the affinity (core 2 in this case) pin the input and output thread respectively. The middle numbers pin processing threads (4 and 6).
 * The "subband" key is the most important, and one needs to be sure to match it to the set subbands.
 
+## Starting the aclient
+aclients are run for every component which needs to be controlled via the control system. Currently:
+* The calibration pipelines run on `ais00[2-7]` machines. NOTE: The calibration code needs to be compiled on ais007, which has all the development libraries installed.
+* The imaging pipeline runs on `ais001`. It also needs to be compiled there.
+
+The various pipelines need to be run on all the machines specified above, via a shell script similar to the one below running on each machine (start_clients.sh):
+
+    #!/usr/bin/env bash
+
+    for P in {45000..45007}
+    do
+      cmd="twistd --pidfile=/tmp/aclient-$P --logfile=/data/logs/aclient-$P.log aclient --program=pipeline --logdir=/data/logs/pipeline --port=$P"
+      eval $cmd
+      echo $cmd
+    done
+
+
