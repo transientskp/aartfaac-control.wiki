@@ -5,6 +5,7 @@
 * Client processes (aclient) running as daemons monitoring a known port on:
 1. Correlator machines (agc001/agc002)
 2. Calibration pipeline machines (ais00[2-7]), a subset of which is used for processing the incoming subbands.
+   **NOTE: The calibration pipeline needs to be compiled on any of ais00[2-7], and not on ais001, since the latter has a different CPU architecture!** Since /home is shared among all, a compilation on ais001 will also go through, however, the resulting binary will fail with a SIGILL on ais00[2-7].
 3. Atv for creating the live youTube channel.
 
 ### Logical Blocks
@@ -35,7 +36,6 @@ alias pnl='pssh -i -O StrictHostKeyChecking=no -O UserKnownHostsFile=/dev/null -
 ### Build process
 * cd ~/aartfaac-control
 * python setup.py install --user
-* The installation is carried out in the TODO.
 
 ### Running the acontrol server
 * To kill an existing control system thread:
@@ -79,6 +79,8 @@ Here, the "address" key specifies the location of the aclient running on the cor
 
 * **Outputs:** The correlator outputs are consumed by the calibration pipelines. Thus, the same network addresses which serve as the inputs to the calibration pipelines, are used as the output destinations for the correlators. These are specified in the "pipeline" section.
 
+* **Logs:** The Correlator output is currently written to files with the naming convention "AARTFAAC-YYYYMMDDHHMM-pid.ERROR". The path to these files can be set 
+
 _NOTE: The connection between the output subbands specified by the correlator, and the pipeline instances **depends on the order with which they appear in the configuration file.** E.g., if the correlators are specified in the order agc001 and agc002, followed by 16 pipeline instances, then the first 8 pipeline instances are associated with the output of the agc001, while the second 8 instances are associated with the output of agc002. This is tricky, since the actual subband number passed is only passed as a parameter to a calibration pipeline. Thus, the associated subbands should be double checked with the subbands associated with a correlator, as specified in [here](https://github.com/transientskp/aartfaac-calibration-pipeline/wiki)._
  
 ### Calibration pipelines section
@@ -101,8 +103,14 @@ _NOTE: The connection between the output subbands specified by the correlator, a
 
 ## Starting the aclient
 aclients are run for every component which needs to be controlled via the control system. Currently:
-* The calibration pipelines run on `ais00[2-7]` machines. NOTE: The calibration code needs to be compiled on ais007, which has all the development libraries installed.
+* The calibration pipelines run on `ais00[2-7]` machines. ** NOTE: The calibration code needs to be compiled on ais007, which has all the development libraries installed, and not on ais001! **
 * The imaging pipeline runs on `ais001`. It also needs to be compiled there.
+
+
+The aclients on the correlators can be run manually, with the location of the aclient log and the client programs' log specified on the command line.
+To run the correlators, the following command can be run on each of the correlator machines:
+
+```twistd --pidfile=/tmp/aclient.log --logfile=/data/logs/aclient-$P.log aclient --program=correlator --logdir=/var/scratch/fhuizing/logs/agc001/correlator/ --port=45000```
 
 The various pipelines need to be run on all the machines specified above, via a shell script similar to the one below running on each machine (start_clients.sh):
 
