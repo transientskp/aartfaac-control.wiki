@@ -45,7 +45,7 @@ acontrol 12285 25602  0 09:57 pts/7    00:00:00 grep --color=auto twistd
 acontrol 26126     1  0 Apr13 ?        00:00:28 /usr/bin/python /usr/bin/twistd -l acontrol.log acontrol --config-dir /opt/aartfaac/data 
   $ kill -9 26126
 ```
-* To run the control system:
+* To run the control system, execute the following **from the aartfaac-control directory on mcu001:**:
 ```
 /usr/bin/python /usr/bin/twistd -l /opt/aartfaac/var/log/acontrol.log acontrol --config-dir /opt/aartfaac/data
 ```
