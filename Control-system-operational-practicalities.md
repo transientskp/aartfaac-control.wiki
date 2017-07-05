@@ -22,6 +22,11 @@
 ### Call graph implementation in the code
 The call graph ensures that processes are started in a particular order. A process with a dependency on another will not be started if the dependency could not start up. This is implemented in `acontrol/service.py:processObservation()`
 
+### Total set of processes:
+Every machine to be controlled by the control system needs to run an aclient with the correct parameters. Once started, the aclients run across observations, needing a restart only after a code update. Each client on every machine can then initiate an appropriate process with the correct parameters.
+The location of the logs of the aclients can be specified when launching the aclients.
+The location of the logs of the correlator can be specified on the command line, but by default is */tmp*
+
 ## Practicalities
 ### Access
 * Create an account on portal.lofar.eu, ask [Teun Grit](mailto:grit@astron.nl) to copy your ssh public key onto the acontrol@mcu001 account.
@@ -40,6 +45,9 @@ alias pnl='pssh -i -O StrictHostKeyChecking=no -O UserKnownHostsFile=/dev/null -
 * Thus, on client machines, cd ~/soft/src/aartfaac-control
 * python setup.py install --prefix=~/soft/release/
 * Make sure that the ~/soft/release is on the PYTHONPATH and PATH env. variables!
+* **NOTE: The calibration code needs to be compiled on ais007, which has all the development libraries installed, and not on ais001!**
+* **NOTE: The imaging pipeline runs on `ais001`. It also needs to be compiled there.**
+
 
 ### Running the acontrol server
 * To kill an existing control system thread:
@@ -57,6 +65,32 @@ acontrol 26126     1  0 Apr13 ?        00:00:28 /usr/bin/python /usr/bin/twistd 
 ```
 tail /opt/aartfaac/var/log/acontrol.log
 ```
+### Running the control system aclients on client machines.
+The aclients communicate with the control system server running on mcu001, accept the command line parameters, and fire off individual processes, one per aclient. Thus, an aclient needs to be running on every IP address and port specified in the 
+"address" field of every configuration item (see below) of the AARTFAAC configuration file. All aclients need to be started manually initially, but ideally this needs to be done only once...
+
+The aclients on the correlators can be run manually, with the location of the aclient log and the client programs' log specified on the command line.
+To run the correlators, the following command can be run on the correlator machines with appropriate changes:
+
+```/usr/bin/python /usr/bin/twistd -n --pidfile=/tmp/twistd.pid --logfile=/var/scratch/fhuizing/logs/agc002/aclient.log aclient --program=correlator --numactl=-i 0-1 --logdir=/var/scratch/fhuizing/logs/agc002/correlator --port=45000```
+
+
+The multiple aclients on the machines running the calibration pipelines (typically ais00[2-7])can be started via the following script:
+The various pipelines need to be run on all the machines specified above, via a shell script similar to the one below running on each machine (start_clients.sh), with changes made to match the number of aclients needed as per the AARTFAAC configuration file.
+
+    #!/usr/bin/env bash
+
+    for P in {45000..45007}
+    do
+      cmd="twistd --pidfile=/tmp/aclient-$P --logfile=/data/logs/aclient-$P.log aclient --program=pipeline --logdir=/data/logs/pipeline --port=$P"
+      eval $cmd
+      echo $cmd
+    done
+
+The aclient running on the imaging and atv machine (typically ais001) can be run as:
+```usr/bin/python /usr/bin/twistd --pidfile=/tmp/twistd_atv.pid --logfile=/home/prasad/aclient_atv.log aclient --program=atv --port=45001```
+The above is for atv, while for the imaging pipeline, one can do:
+```/usr/bin/python /usr/bin/twistd --pidfile=/tmp/twistd_imager.pid --logfile=/home/prasad/aclient_imager.log aclient --program=imager --port=45000```
 
 ## The AARTFAAC Configuration file
 This refers to the connecting up of the various outputs of the hardware (RSP boards), correlators, calibration pipelines to each other. All of this can be controlled by the AARTFAAC configuration file.
@@ -83,7 +117,7 @@ Here, the "address" key specifies the location of the aclient running on the cor
 
 * **Outputs:** The correlator outputs are consumed by the calibration pipelines. Thus, the same network addresses which serve as the inputs to the calibration pipelines, are used as the output destinations for the correlators. These are specified in the "pipeline" section.
 
-* **Logs:** The Correlator output is currently written to files with the naming convention "AARTFAAC-YYYYMMDDHHMM-pid.ERROR". The path to these files can be set 
+* **Logs:** The Correlator output is currently written to files with the naming convention "AARTFAAC-YYYYMMDDHHMM-pid.ERROR". The path to these files can be set on the command line.
 
 _NOTE: The connection between the output subbands specified by the correlator, and the pipeline instances **depends on the order with which they appear in the configuration file.** E.g., if the correlators are specified in the order agc001 and agc002, followed by 16 pipeline instances, then the first 8 pipeline instances are associated with the output of the agc001, while the second 8 instances are associated with the output of agc002. This is tricky, since the actual subband number passed is only passed as a parameter to a calibration pipeline. Thus, the associated subbands should be double checked with the subbands associated with a correlator, as specified in [here](https://github.com/transientskp/aartfaac-calibration-pipeline/wiki)._
  
@@ -104,27 +138,3 @@ _NOTE: The connection between the output subbands specified by the correlator, a
 * The address in the "input" key (this is on the machine running the calibration pipeline) is used to specify both where the output of the correlator should go, and, for pipeline instances, where the input to a calibration pipeline should come from.
 * The "affinity" key is used to tie the processor cores onto which this pipeline instances can be allowed to run. The first and last number in the affinity (core 2 in this case) pin the input and output thread respectively. The middle numbers pin processing threads (4 and 6).
 * The "subband" key is the most important, and one needs to be sure to match it to the set subbands.
-
-## Starting the aclient
-aclients are run for every component which needs to be controlled via the control system. Currently:
-* The calibration pipelines run on `ais00[2-7]` machines. ** NOTE: The calibration code needs to be compiled on ais007, which has all the development libraries installed, and not on ais001! **
-* The imaging pipeline runs on `ais001`. It also needs to be compiled there.
-
-
-The aclients on the correlators can be run manually, with the location of the aclient log and the client programs' log specified on the command line.
-To run the correlators, the following command can be run on each of the correlator machines:
-
-```twistd --pidfile=/tmp/aclient.log --logfile=/data/logs/aclient-$P.log aclient --program=correlator --logdir=/var/scratch/fhuizing/logs/agc001/correlator/ --port=45000```
-
-The various pipelines need to be run on all the machines specified above, via a shell script similar to the one below running on each machine (start_clients.sh):
-
-    #!/usr/bin/env bash
-
-    for P in {45000..45007}
-    do
-      cmd="twistd --pidfile=/tmp/aclient-$P --logfile=/data/logs/aclient-$P.log aclient --program=pipeline --logdir=/data/logs/pipeline --port=$P"
-      eval $cmd
-      echo $cmd
-    done
-
-
