@@ -25,17 +25,21 @@ The call graph ensures that processes are started in a particular order. A proce
 ## Practicalities
 ### Access
 * Create an account on portal.lofar.eu, ask [Teun Grit](mailto:grit@astron.nl) to copy your ssh public key onto the acontrol@mcu001 account.
-* Log onto `user@portal.lofar.eu`
+* Log onto `portal.lofar.eu` with your username.
 * log onto acontrol@mcu001 for access the server code/process.
-* log onto ais[0-7] from the lofar portal (These machines are now also on the LOFAR NIS).
+* log onto ais[0-7] from the lofar portal (These machines are now also on the LOFAR NIS). 
+* **Note that ais001 is the head node.** This implies that /home on ais001 is shared across all ais00? systems. The /data area of ais00[2-7] are mounted on ais001:/mnt/ais00? for easy access to the data products.
 * Access to the station LCUs is possible via the pssh from the MCU001 machine:
 ```
 alias pnl='pssh -i -O StrictHostKeyChecking=no -O UserKnownHostsFile=/dev/null -O GlobalKnownHostsFile=/dev/null -h ~acontrol/psshnl.cfg '
 ```
 
 ### Build process
-* cd ~/aartfaac-control
-* python setup.py install --user
+* The control system on mcu001 is directly installed in ~/aartfaac-control.
+* On the various machines running aclients (correlators, ais00?), the policy is to create a ~/soft/src in your account for git cloning the latest code, with a ~/soft/release folder containing the build binaries.
+* Thus, on client machines, cd ~/soft/src/aartfaac-control
+* python setup.py install --prefix=~/soft/release/
+* Make sure that the ~/soft/release is on the PYTHONPATH and PATH env. variables!
 
 ### Running the acontrol server
 * To kill an existing control system thread:
