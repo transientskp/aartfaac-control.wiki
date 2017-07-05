@@ -72,7 +72,7 @@ The aclients communicate with the control system server running on mcu001, accep
 The aclients on the correlators can be run manually, with the location of the aclient log and the client programs' log specified on the command line.
 To run the correlators, the following command can be run on the correlator machines with appropriate changes:
 
-```/usr/bin/python /usr/bin/twistd -n --pidfile=/tmp/twistd.pid --logfile=/var/scratch/fhuizing/logs/agc002/aclient.log aclient --program=correlator --numactl=-i 0-1 --logdir=/var/scratch/fhuizing/logs/agc002/correlator --port=45000```
+```/usr/bin/python /usr/bin/twistd -n --pidfile=/tmp/twistd.pid --logfile=/var/scratch/fhuizing/logs/agc002/aclient.log aclient --program=correlator --numactl='-i 0-1' --logdir=/var/scratch/fhuizing/logs/agc002/correlator --port=45000```
 
 
 The multiple aclients on the machines running the calibration pipelines (typically ais00[2-7])can be started via the following script:
