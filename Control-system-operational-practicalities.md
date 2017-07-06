@@ -13,7 +13,7 @@
 * Clients execute preformed binaries on the client machines on command from the server.
 * A simple protocol is used to communicate the command line parameters between the server and the clients.
 
-## Timeline during operation
+### Timeline during operation
 * The control server, once started, runs continuously on MCU001. On startup, it parses all the existing parset files in the folder containing lofar and aartfaac config files for scheduling observations. This is based on the `startTime` field in the parset files, and the current time. Any useful configurations are put onto a queue for scheduling with twisted.
 * It also monitors these locations periodically (every 10s?) for the presence of new files, and if found, parses them, checks for validity, and queues usable configurations.
 * At the pre-scheduled time, acontrol initiates an AARTFAAC observation by first sending a STOP signal to all clients, followed by a START signal. These are sent out hierarchically based on a call graph, where the processes higher in the hierarchy have to successfully start before the lower level processes will start.
@@ -48,6 +48,13 @@ alias pnl='pssh -i -O StrictHostKeyChecking=no -O UserKnownHostsFile=/dev/null -
 * **NOTE: The calibration code needs to be compiled on ais007, which has all the development libraries installed, and not on ais001!**
 * **NOTE: The imaging pipeline runs on `ais001`. It also needs to be compiled there.**
 
+### Log file organisation
+Log files are generated both by the control system processes (aclient and acontrol server), as well as by the actual binaries running during an observation. The locations of the log files are specified on the commnand line, and so can be examined via a `ps -ef | grep aclient` on the target machines. Log files need to be visible to all users, hence home areas are avoided.
+* **acontrol on mcu001**: The logs from the acontrol server are typically placed in `/opt/aartfaac/var/log/acontrol_TIMESTAMP.log`. The location needs to be manually specified on the command line.
+* **Correlators:** The correlators have a shared `/home` and `/var/scratch`. The logs from the aclients running on both correlators are typically placed in `/var/scratch/<user>/logs/agc00[1-2]/aclient_TIMESTAMP.log`. The `stderr` from runs of the correlators are typically placed in `/var/scratch/<user>/logs/agc00[1-2]/correlator/AARTFAAC-TIMESTAMP-PID.[ERROR, INFO]`
+* **Calibration pipelines:** Multiple aclients on different ports can run on a single calibration pipeline machine, with each aclient controlling an aartfaac-calibration binary operating on a single subband. The aclient logs are typically available in `ais00[2-7]:/data/logs/calibrator/aclient/aclient-TIMESTAMP-PORT.log`. The application logs are typically available in `ais00[2-7]:/data/logs/calibrator/app/aartfaac-calibration-TIMESTAMP-PID.[INFO, ERROR]`.
+* **Imaging pipeline:** The aclient log for the imaging machine (ais001) is typically in `/data/logs/ais001/imager/aclient/aclient_imager_TIMESTAMP.log`, while the imager stderr/out is in `/data/logs/ais001/imager/app/aartfaac-imager-TIMESTAMP-PID.[INFO, ERROR]`
+* **ATV:** The aclient log for atv (streaming to youTube) is typically in `/data/logs/ais001/atv/aclient/aclient_atv_TIMESTAMP.log`, while the atv stderr/out is in `/data/logs/ais001/atv/app/<TODO>`
 
 ### Running the acontrol server
 * To kill an existing control system thread:
@@ -88,9 +95,13 @@ The various pipelines need to be run on all the machines specified above, via a 
     done
 
 The aclient running on the imaging and atv machine (typically ais001) can be run as:
-```usr/bin/python /usr/bin/twistd --pidfile=/tmp/twistd_atv.pid --logfile=/home/prasad/aclient_atv.log aclient --program=atv --port=45001```
+```
+    /usr/bin/python /usr/bin/twistd --pidfile=/tmp/twistd_atv.pid --logfile=/home/prasad/aclient_atv.log aclient --program=atv --port=45001
+```
 The above is for atv, while for the imaging pipeline, one can do:
-```/usr/bin/python /usr/bin/twistd --pidfile=/tmp/twistd_imager.pid --logfile=/home/prasad/aclient_imager.log aclient --program=imager --port=45000```
+```
+    /usr/bin/python /usr/bin/twistd --pidfile=/tmp/twistd_imager.pid --logfile=/home/prasad/aclient_imager.log aclient --program=imager --port=45000
+```
 
 ## The AARTFAAC Configuration file
 This refers to the connecting up of the various outputs of the hardware (RSP boards), correlators, calibration pipelines to each other. All of this can be controlled by the AARTFAAC configuration file.
