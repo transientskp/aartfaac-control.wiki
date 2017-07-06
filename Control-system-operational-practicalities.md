@@ -51,9 +51,13 @@ alias pnl='pssh -i -O StrictHostKeyChecking=no -O UserKnownHostsFile=/dev/null -
 ### Log file organisation
 Log files are generated both by the control system processes (aclient and acontrol server), as well as by the actual binaries running during an observation. The locations of the log files are specified on the commnand line, and so can be examined via a `ps -ef | grep aclient` on the target machines. Log files need to be visible to all users, hence home areas are avoided.
 * **acontrol on mcu001**: The logs from the acontrol server are typically placed in `/opt/aartfaac/var/log/acontrol_TIMESTAMP.log`. The location needs to be manually specified on the command line.
+
 * **Correlators:** The correlators have a shared `/home` and `/var/scratch`. The logs from the aclients running on both correlators are typically placed in `/var/scratch/<user>/logs/agc00[1-2]/aclient_TIMESTAMP.log`. The `stderr` from runs of the correlators are typically placed in `/var/scratch/<user>/logs/agc00[1-2]/correlator/AARTFAAC-TIMESTAMP-PID.[ERROR, INFO]`
+
 * **Calibration pipelines:** Multiple aclients on different ports can run on a single calibration pipeline machine, with each aclient controlling an aartfaac-calibration binary operating on a single subband. The aclient logs are typically available in `ais00[2-7]:/data/logs/calibrator/aclient/aclient-TIMESTAMP-PORT.log`. The application logs are typically available in `ais00[2-7]:/data/logs/calibrator/app/aartfaac-calibration-TIMESTAMP-PID.[INFO, ERROR]`.
+
 * **Imaging pipeline:** The aclient log for the imaging machine (ais001) is typically in `/data/logs/ais001/imager/aclient/aclient_imager_TIMESTAMP.log`, while the imager stderr/out is in `/data/logs/ais001/imager/app/aartfaac-imager-TIMESTAMP-PID.[INFO, ERROR]`
+
 * **ATV:** The aclient log for atv (streaming to youTube) is typically in `/data/logs/ais001/atv/aclient/aclient_atv_TIMESTAMP.log`, while the atv stderr/out is in `/data/logs/ais001/atv/app/<TODO>`
 
 ### Running the acontrol server
@@ -66,11 +70,11 @@ acontrol 26126     1  0 Apr13 ?        00:00:28 /usr/bin/python /usr/bin/twistd 
 ```
 * To run the control system, execute the following **from the aartfaac-control directory on mcu001:**:
 ```
-/usr/bin/python /usr/bin/twistd -l /opt/aartfaac/var/log/acontrol.log acontrol --config-dir /opt/aartfaac/data
+/usr/bin/python /usr/bin/twistd -l /opt/aartfaac/var/log/acontrol_20170706.log acontrol --config-dir /opt/aartfaac/data --lofar-dir /opt/lofar/var/run
 ```
 - To examine logging messages from the control system:
 ```
-tail /opt/aartfaac/var/log/acontrol.log
+tail -f /opt/aartfaac/var/log/acontrol_20170706.log
 ```
 ### Running the control system aclients on client machines.
 The aclients communicate with the control system server running on mcu001, accept the command line parameters, and fire off individual processes, one per aclient. Thus, an aclient needs to be running on every IP address and port specified in the 
@@ -79,28 +83,38 @@ The aclients communicate with the control system server running on mcu001, accep
 The aclients on the correlators can be run manually, with the location of the aclient log and the client programs' log specified on the command line.
 To run the correlators, the following command can be run on the correlator machines with appropriate changes:
 
-```/usr/bin/python /usr/bin/twistd -n --pidfile=/tmp/twistd.pid --logfile=/var/scratch/fhuizing/logs/agc002/aclient.log aclient --program=correlator --numactl='-i 0-1' --logdir=/var/scratch/fhuizing/logs/agc002/correlator --port=45000```
+```
+    /usr/bin/python /usr/bin/twistd -n --pidfile=/tmp/twistd.pid --logfile=/var/scratch/fhuizing/logs/agc002/aclient.log aclient --program=correlator --numactl='-i 0-1' --logdir=/var/scratch/fhuizing/logs/agc002/correlator --port=45000
+
+```
 
 
 The multiple aclients on the machines running the calibration pipelines (typically ais00[2-7])can be started via the following script:
-The various pipelines need to be run on all the machines specified above, via a shell script similar to the one below running on each machine (start_clients.sh), with changes made to match the number of aclients needed as per the AARTFAAC configuration file.
+The various pipelines need to be run on all the machines specified above, via a shell script similar to the one below running on each machine (aartfaac-tools/sh/start_calib_clients.sh). The number of aclients needed as per the AARTFAAC configuration file can be specified via a command line argument, e.g.,  `bash start_calib_clients.sh 2` starts **3** clients waiting on port numbers 45000:45002.
 
     #!/usr/bin/env bash
-
-    for P in {45000..45007}
+    # Script to start aartfaac-control clients on machines  running the calibration
+    # pipelines.
+    # For every machine, adjust port numbers according to the specification in
+    # the AARTFAAC configuration file.
+    # In the current form, 8 subbands are being written to a single machine.
+    tstamp=`date +%Y%m%d`
+    portstart=45000
+    portend=$(($portstart+$1))
+    for P in $(seq $portstart $portend)
     do
-      cmd="twistd --pidfile=/tmp/aclient-$P --logfile=/data/logs/aclient-$P.log aclient --program=pipeline --logdir=/data/logs/pipeline --port=$P"
+      cmd="twistd --pidfile=/tmp/aclient-$P --logfile=/data/logs/calibrator/aclient/aclient-$tstamp-$P.log aclient --program=pipeline --logdir=/data/logs/calibrator/app/ --port=$P"
       eval $cmd
       echo $cmd
     done
 
 The aclient running on the imaging and atv machine (typically ais001) can be run as:
 ```
-    /usr/bin/python /usr/bin/twistd --pidfile=/tmp/twistd_atv.pid --logfile=/home/prasad/aclient_atv.log aclient --program=atv --port=45001
+    /usr/bin/python /usr/bin/twistd --pidfile=/tmp/twistd_atv.pid --logfile=/data/logs/ais001/atv/aclient/aclient_atv_20170706.log aclient --logdir=/data/logs/ais001/atv/app/ --program=atv --port=45001
 ```
 The above is for atv, while for the imaging pipeline, one can do:
 ```
-    /usr/bin/python /usr/bin/twistd --pidfile=/tmp/twistd_imager.pid --logfile=/home/prasad/aclient_imager.log aclient --program=imager --port=45000
+    /usr/bin/python /usr/bin/twistd --pidfile=/tmp/twistd_imager.pid --logfile=/data/logs/ais001/imager/aclient/aclient_imager_20170706.log --logdir=/data/logs/ais001/imager/app/ aclient --program=imager --port=45000
 ```
 
 ## The AARTFAAC Configuration file
