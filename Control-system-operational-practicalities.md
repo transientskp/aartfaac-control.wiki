@@ -116,6 +116,7 @@ The above is for atv, while for the imaging pipeline, one can do:
 ```
     /usr/bin/python /usr/bin/twistd --pidfile=/tmp/twistd_imager.pid --logfile=/data/logs/ais001/imager/aclient/aclient_imager_20170706.log aclient --logdir=/data/logs/ais001/imager/app/  --program=imager --port=45000
 ```
+**NOTE: The parameters of the aclient program (--logdir, --program and --port) need to come after the 'aclient' part of the twisted commandline. Also, run the program from within the aartfaac-control/ directory. For some mysterious reason, it does not work if executed from outside this location.**
 
 ## The AARTFAAC Configuration file
 This refers to the connecting up of the various outputs of the hardware (RSP boards), correlators, calibration pipelines to each other. All of this can be controlled by the AARTFAAC configuration file.
