@@ -110,11 +110,11 @@ The various pipelines need to be run on all the machines specified above, via a 
 
 The aclient running on the imaging and atv machine (typically ais001) can be run as:
 ```
-    /usr/bin/python /usr/bin/twistd --pidfile=/tmp/twistd_atv.pid --logfile=/data/logs/ais001/atv/aclient/aclient_atv_20170706.log aclient --logdir=/data/logs/ais001/atv/app/ --program=atv --port=45001
+    /usr/bin/python /usr/bin/twistd --pidfile=/tmp/twistd_atv.pid --logfile=/data/logs/ais001/atv/aclient/aclient_atv_20170706.log aclient --program=atv --logdir=/data/logs/ais001/atv/app/  --port=45001
 ```
 The above is for atv, while for the imaging pipeline, one can do:
 ```
-    /usr/bin/python /usr/bin/twistd --pidfile=/tmp/twistd_imager.pid --logfile=/data/logs/ais001/imager/aclient/aclient_imager_20170706.log --logdir=/data/logs/ais001/imager/app/ aclient --program=imager --port=45000
+    /usr/bin/python /usr/bin/twistd --pidfile=/tmp/twistd_imager.pid --logfile=/data/logs/ais001/imager/aclient/aclient_imager_20170706.log aclient --logdir=/data/logs/ais001/imager/app/  --program=imager --port=45000
 ```
 
 ## The AARTFAAC Configuration file
