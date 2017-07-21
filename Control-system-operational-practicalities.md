@@ -84,7 +84,7 @@ The aclients on the correlators can be run manually, with the location of the ac
 To run the correlators, the following command can be run on the correlator machines with appropriate changes:
 
 ```
-    /usr/bin/python /usr/bin/twistd -n --pidfile=/tmp/twistd.pid --logfile=/var/scratch/fhuizing/logs/agc002/aclient.log aclient --program=correlator --numactl='-i 0-1' --logdir=/var/scratch/fhuizing/logs/agc002/correlator --port=45000
+    /usr/bin/python /usr/bin/twistd --pidfile=/tmp/twistd.pid --logfile=/var/scratch/pprasad/logs/agc002/aclient_20170720.log aclient --program=correlator --numactl='-i 0-1' --logdir=/var/scratch/pprasad/logs/agc002/correlator --port=45000
 
 ```
 
