@@ -2,7 +2,9 @@
 AARTFAAC can be used to carry out HBA observations. Since the real-time calibration pipeline only operates on LBA_OUTER modes, HBA observations imply recording tile level correlations to disk. These are written out in a binary format, which can be converted into a MeasurementSet for further processing using LOFAR tools.
 
 ## Mode of Observing
-AARTFAAC piggy backs on LOFAR, so a regular LOFAR HBA observation should be scheduled for us to carry out HBA recording. The schedule can be checked with the LOFAR [schedule](http://www.astron.nl/radio-observatory/observing/cycles-allocations-and-observing-schedules/cycles-allocations-and-observ). An AARTFAAC configuration file can be created by the user and posted to the AARTFAAC team. Once manually checked, the configuration file is loaded into the control software for scheduling the observation. At the scheduled time, the control system schedules a run of the correlators for a time corresponding to that of the LOFAR observation.  The correlators are fired, they receive UDP station data, and send out visibilities over the network on TCP. These are received by multiple nodes, which dump the visibilities to disk. The resulting binary files can then be moved to an appropriate location by the user.
+AARTFAAC piggy backs on LOFAR, so a regular LOFAR HBA observation should be scheduled for us to carry out HBA recording. The schedule can be checked with the LOFAR [schedule](http://www.astron.nl/radio-observatory/observing/cycles-allocations-and-observing-schedules/cycles-allocations-and-observ). An AARTFAAC configuration file can be created by the user and posted to the AARTFAAC team. 
+
+Once manually checked, the configuration file is loaded into the control software for scheduling the observation. At the scheduled time, the control system schedules a run of the correlators for a time corresponding to that of the LOFAR observation.  The correlators and the receivers (simply ```netcat```) are fired, they receive UDP station data, and send out visibilities over the network on TCP. These are received by multiple nodes, which dump the visibilities to disk. The resulting binary files can then be moved to an appropriate location by the user.
 
 ## Scheduling an observation
 Please follow these steps in order to schedule your HBA observation.
@@ -13,6 +15,7 @@ Please follow these steps in order to schedule your HBA observation.
 5. Move out your data ASAP to your own machines.
 6. Install the [aartfaac-tools](https://github.com/transientskp/aartfaac-tools) and the [lofarstationdata](https://github.com/hsuyeep/lofarstationdata) packages for checks and to convert the binaries to a MeasurementSet.
 7. Check the amount of missing data using the  ```gputimecheck``` tool:
+
     Usage: gputimecheck [OPTION]...
      Run a time check on recorded visibilities.
      Example: gputimecheck -p 2 -a 288 -c 63 -f /path/to/rawvisibilities.vis
@@ -22,6 +25,7 @@ Please follow these steps in order to schedule your HBA observation.
      -a	Number of antennas
      -c	Number of channels
      -f	filename to read
+
 8. Convert the dataset to a MeasurementSet using the lofarstationdata package. This is discussed more [here](https://github.com/transientskp/aartfaac-calibration-pipeline/wiki/Carrying-out-an-AARTFAAC-observation-in-manual-mode#converting-the-recorded-raw-visibilities-to-a-measurementset).
 
 ## Configuration file sample and parameters
@@ -158,6 +162,6 @@ The configuration is specified via a JSON file consisting of parameter value pai
 
 The ```starttime``` is the most important, and specifies when the configuration becomes active.
 The ```subbands``` specifies the 16 (or 32) subbands that will be recorded to disk.
-The ```correlator``` argv configures the correlator. Here, the -m option is 9 (1001) for XX and YY pol recording, and 15 (1111) for recording all 4 pols. The -C option specifies the number of output channels, default is 63. The -n option is 288 for AARTFAAC-6, and 576 for AARTFAAC-12. The -t option specifies the time integration in units of internal buffers. 768 corresponds to 1 sec. integration, 1536 would be two sec. integration etc. The instances need not be touched.
+The ```correlator``` argv configures the correlator. Here, the ```-m``` option is 9 (1001) for XX and YY pol recording, and 15 (1111) for recording all 4 pols. The ```-C``` option specifies the number of output channels, default is 63. The ```-n``` option is 288 for AARTFAAC-6, and 576 for AARTFAAC-12. The ```-t``` option specifies the time integration in units of internal buffers. 768 corresponds to 1 sec. integration, 1536 would be two sec. integration etc. The specification of the instances need not be touched.
 
-The ```vissinks``` are the sinks of the generated visibilities. The default is to spread the recording of the 16 availablae subbands over the 6 available machines (ais00[2-7]). This is done by recording 3 subbands to each of ais002,3,4,5, and two subbands to each of ais006,7. The configuration can be changed to record more (or less) data on a single machine. Note that recording 8 subbands each on two machines can cause significant data loss and should be avoided. Only the ```input``` field of the vissinks need be changed, to send the data stream to a different sink than the specified ```ais``` machines.
+The ```vissinks``` are the sinks of the generated visibilities. The default is to spread the recording of the 16 availablae subbands over the 6 available machines (```ais00[2-7]```). This is done by recording 3 subbands to each of ```ais002,3,4,5``` and two subbands to each of ```ais006,7```. The configuration can be changed to record more (or less) data on a single machine. Note that recording 8 subbands each on two machines can cause significant data loss and should be avoided. Only the ```input``` field of the vissinks need be changed, to send the data stream to a different sink than the specified ```ais``` machines.
