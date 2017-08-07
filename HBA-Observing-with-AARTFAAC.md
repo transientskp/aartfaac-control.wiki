@@ -17,14 +17,13 @@ Please follow these steps in order to schedule your HBA observation.
 7. Check the amount of missing data using the  ```gputimecheck``` tool:
 
     Usage: gputimecheck [OPTION]...
-     Run a time check on recorded visibilities.
-     Example: gputimecheck -p 2 -a 288 -c 63 -f /path/to/rawvisibilities.vis
-
-     -h	display this help message and exit
-     -p	Number of polarizations in the file.
-     -a	Number of antennas
-     -c	Number of channels
-     -f	filename to read
+    Run a time check on recorded visibilities.
+    Example: gputimecheck -p 2 -a 288 -c 63 -f /path/to/rawvisibilities.vis
+    -h	display this help message and exit
+    -p	Number of polarizations in the file.
+    -a	Number of antennas
+    -c	Number of channels
+    -f	filename to read
 
 8. Convert the dataset to a MeasurementSet using the lofarstationdata package. This is discussed more [here](https://github.com/transientskp/aartfaac-calibration-pipeline/wiki/Carrying-out-an-AARTFAAC-observation-in-manual-mode#converting-the-recorded-raw-visibilities-to-a-measurementset).
 
