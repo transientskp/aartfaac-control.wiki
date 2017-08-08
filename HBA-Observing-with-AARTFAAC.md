@@ -147,6 +147,11 @@ The configuration is specified via a JSON file consisting of parameter value pai
             {
               "name": "ais006-nc-1",
               "address": "10.144.6.19:45004",
+              "input": "10.195.100.80:4001"
+            },
+            {
+              "name": "ais007-nc-0",
+              "address": "10.144.6.20:45003",
               "input": "10.195.100.80:4000"
             },
             {
