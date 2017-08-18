@@ -34,9 +34,17 @@ The location of the logs of the correlator can be specified on the command line,
 * log onto acontrol@mcu001 for access the server code/process.
 * log onto ais[0-7] from the lofar portal (These machines are now also on the LOFAR NIS). 
 * **Note that ais001 is the head node.** This implies that /home on ais001 is shared across all ais00? systems. The /data area of ais00[2-7] are mounted on ais001:/mnt/ais00? for easy access to the data products.
-* Access to the station LCUs is possible via the pssh from the MCU001 machine:
+* Access to the station LCUs is possible via pssh from the MCU001 machine:
 ```
-alias pnl='pssh -i -O StrictHostKeyChecking=no -O UserKnownHostsFile=/dev/null -O GlobalKnownHostsFile=/dev/null -h ~acontrol/psshnl.cfg '
+alias paartfaac='pssh -i -O StrictHostKeyChecking=no -O UserKnownHostsFile=/dev/null -O GlobalKnownHostsFile=/dev/null -h ~acontrol/psshaartfaac.cfg '
+```
+From the shell, commands can be run on each of the 12 AARTFAAC stations via (e.g. to check RCU status):
+```
+paartfaac /opt/lofar/bin/rspctl --rcu | grep SUCCESS -A 4
+```
+or to check subband settings on the station:
+```
+paartfaac /opt/lofar/bin/rspctl --sdo
 ```
 
 ### Build process
