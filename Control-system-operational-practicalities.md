@@ -48,7 +48,10 @@ paartfaac /opt/lofar/bin/rspctl --sdo
 ```
 
 ### Build process
-* The control system on mcu001 is directly installed in ~/aartfaac-control.
+* The control system on mcu001 is directly installed in ~/aartfaac-control in the user mode. This can be installed by
+```
+aartfaac-control$ python setup.py install --user
+```
 * On the various machines running aclients (correlators, ais00?), the policy is to create a ~/soft/src in your account for git cloning the latest code, with a ~/soft/release folder containing the build binaries.
 * Thus, on client machines, cd ~/soft/src/aartfaac-control
 * python setup.py install --prefix=~/soft/release/
